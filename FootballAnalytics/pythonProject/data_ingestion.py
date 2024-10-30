@@ -20,48 +20,35 @@ headers = {'x-rapidapi-host': "api-football-v1.p.rapidapi.com",
            'x-rapidapi-key': API_KEY
            }
 
-# Testing
-response = requests.get(BASE_URL, headers=headers)
-# print(response)
+# Function to fetch live data
+def fetch_live_data():
 
-# Checking if successful
-if response.status_code == 200:
+    # Make a GET request to the API
+    response = requests.get(BASE_URL, headers=headers)
+    print(response)
 
-    # Parse JSON response
-    data = response.json()
-    #Process further
-else:
-    print("Failed to retrieve data. Status code:",
-response.status_code)
+    # Check if the request was successful
+    if response.status_code == 200:
+
+        # Parse the JSON response
+        data = response.json()
+        matches = data.get("response", [])
+
+        # Check if there are any live matches
+        if not matches:
+            print("No live matches at the moment.")
+        else:
+
+        # Process each match
+          for match in matches:
+            print("Match ID:", match.get("fixture_id"))
+            print("Teams:", match.get("teams"))
+            print("Score:", match.get("score"))
+            print("Statistics:", match.get("statistics"))
+            print("-" * 40)
+    else:
+        print("Error fetching data:", response.status_code)
 
 
-
-#######
-# # Function to fetch live data
-# def fetch_live_data():
-#     # Make a GET request to the API
-#     response = requests.get(BASE_URL, headers=headers)
-#
-#     # Check if the request was successful
-#     if response.status_code == 200:
-#         # Parse the JSON response
-#         data = response.json()
-#         matches = data.get("response", [])
-#
-#         # Check if there are any live matches
-#         if not matches:
-#             print("No live matches at the moment.")
-#         else:
-#         # Process each match
-#           for match in matches:
-#             print("Match ID:", match.get("fixture_id"))
-#             print("Teams:", match.get("teams"))
-#             print("Score:", match.get("score"))
-#             print("Statistics:", match.get("statistics"))
-#             print("-" * 40)
-#     else:
-#         print("Error fetching data:", response.status_code)
-#
-#
-# # Test the function
-# fetch_live_data()
+# Test the function
+fetch_live_data()
