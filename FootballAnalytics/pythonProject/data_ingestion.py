@@ -11,6 +11,8 @@ Date: [29/10/2024]
 # Import required libraries
 import requests
 import json
+import os
+from datetime import datetime
 
 # Set up API information
 API_KEY = '4bf3614fb5mshac1a05581c1c013p11519ejsn9366778a1daf'
@@ -46,9 +48,31 @@ def fetch_live_data():
             print("Score:", match.get("score"))
             print("Statistics:", match.get("statistics"))
             print("-" * 40)
+
+        # Save data to a file
+        save_data(data)
     else:
         print("Error fetching data:", response.status_code)
 
+# Function to save data to JSON file
+def save_data(data, folder_path="data"):
+    if not os.path.exists(folder_path):     # checks if folder path exists
+        os.makedirs(folder_path)            # if folder path doesn't exist, create it
 
-# Test the function
-fetch_live_data()
+    # Generate a unique filename with a timestamp
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    file_name = f"matches_{timestamp}.json"
+    file_path = os.path.join(folder_path, file_name)
+
+    with open(file_path, "w") as json_file:
+        json.dump(data, json_file)
+    print(f"Saved data to {file_path}")
+
+# Main function to fetch and save data
+def main():
+    data = fetch_live_data()
+    if data:
+        save_data(data["response"]) #
+
+# Schedule to run at some point(s)
+main()
