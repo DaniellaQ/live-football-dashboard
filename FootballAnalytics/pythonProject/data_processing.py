@@ -31,3 +31,27 @@ schema = StructType([
         StructField("value", IntegerType(), True),
         ])))
 ])
+
+# Set up streaming dataframe to monitor data folder
+streaming_df = spark.readStream \
+    .schema(schema) \
+    .json("data") # path to folder where files are saved
+
+# Select relevant columns for table
+processed_df = streaming_df.select(
+    "fixture_id",
+    "teams.home",
+    "teams.away",
+    "score.fulltime.home",
+    "score.fulltime.away",
+)
+
+# Output prccessed data to console in real-time
+query = processed_df.writeStream \
+    .outputMode("append") \
+    .format("console") \
+    .start()
+
+
+# Keep the stream running until manually stopped
+# query.awaitTermination()
