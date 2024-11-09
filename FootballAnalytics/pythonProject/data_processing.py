@@ -55,3 +55,28 @@ query = processed_df.writeStream \
 
 # Keep the stream running until manually stopped
 # query.awaitTermination()
+
+# Connect to PostGreSQL
+jdbc_url = "jdbc:postgresql://localhost:5432/football_dashboard"
+connection_properties = {
+    "user": "postgres",
+    "password": "Declanlawrence1995!",
+    "driver": "org.postgresql.Driver"
+}
+
+# Function to write each procesed back to PostGreSQL table
+def save_to_db(batch_df, epoch_id):
+    batch_df.write.jdbc(
+        url=jdbc_url,
+        table="live_matches",
+        mode="append",
+        properties=connection_properties,
+    )
+
+# Apply to streaming DF
+batch_query = processed_df.writeStream \
+    .foreachBatch(save_to_db) \
+    .outputMode("append") \
+    .start()
+
+# batch_query.awaitTermination()
